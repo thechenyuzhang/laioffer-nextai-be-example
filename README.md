@@ -1,9 +1,19 @@
-# NextAI · Ask a question about one PDF
+# NextAI · Which PDF answered the question?
 
-This Express example isolates the backend of document question answering.
-A client selects a PDF, then sends a question. The server rebuilds a
-small in-memory index, retrieves matching text and returns a short reply.
-There is no frontend or persistent conversation in this repository.
+Two people upload files called `notes.pdf`. One says “Meet in room 12,” the other “Meet in room 44.” The Express backend needs to pick the right document before a model sees either passage.
+
+## Switch documents without changing the question
+
+Try “Where do we meet?” with these fictional files. A and B stand for the opaque IDs returned on upload.
+
+| Request to [the server](server.js) | Document selected |
+| --- | --- |
+| Upload A, then B, in one browser | The `nextai_doc` cookie now selects B. |
+| Ask with the cookie alone | B, containing room 44. |
+| Keep the cookie and send A in `X-Document-Id` | A, containing room 12. The explicit header takes priority. |
+| Restart the server and ask with A again | HTTP 404. The old ID cannot silently select B or the bundled sample. |
+
+This traces source selection. The generated reply is plain text with no citations. Check it against the selected file. IDs distinguish documents within a process and provide no user authentication.
 
 ## Check document selection offline
 
@@ -19,7 +29,8 @@ Two uploads named `notes.pdf` should never overwrite one another.
 looks up only IDs issued by the current process. The test also checks
 invalid headers, unknown IDs and the effect of a server restart.
 
-## Local API
+<details>
+<summary>Run the API and review the request contract</summary>
 
 Run `npm ci` and `npm start` from the project root. The default port is
 8080. A request to `GET /` should return `healthy` without performing
@@ -35,13 +46,14 @@ can be supplied through a private `.env`.
 Older clients that relied on the last upload across the entire server
 must now retain their own ID or cookie.
 
+</details>
+
 ## What happens to the text?
 
 [chat.js](chat.js) loads the PDF and splits it into chunks of up to
 500 characters with no overlap. Embeddings populate a temporary vector
 store. The final prompt asks for at most three sentences and tells the
-model to acknowledge missing information. The API returns plain text
-without source passages, so verify important claims against the PDF.
+model to acknowledge missing information. There is no frontend or persistent conversation here.
 
 Every chat can send text to an external provider and incur embedding and
 generation charges. The historical LangChain version and model identifier
