@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { RecursiveCharacterTextSplitter } from "langchain/text_splitter";
 import { OpenAIEmbeddings } from "langchain/embeddings/openai";
 import { MemoryVectorStore } from "langchain/vectorstores/memory";
@@ -7,9 +8,9 @@ import { PromptTemplate } from "langchain/prompts";
 
 import { PDFLoader } from "langchain/document_loaders/fs/pdf";
 
-// NOTE: change this default filePath to any of your default file name
+// Requests without a document ID use this single bundled sample.
 const chat = async (
-  filePath = "./uploads/why_create_personal_ai.pdf",
+  filePath = fileURLToPath(new URL("./uploads/why_create_personal_ai.pdf", import.meta.url)),
   query
 ) => {
   // step 1:
@@ -29,7 +30,7 @@ const chat = async (
   // step 3
 
   const embeddings = new OpenAIEmbeddings({
-    openAIApiKey: process.env.REACT_APP_OPENAI_API_KEY,
+    openAIApiKey: process.env.OPENAI_API_KEY,
   }); // this is a method
 
   const vectorStore = await MemoryVectorStore.fromDocuments(
@@ -46,7 +47,7 @@ const chat = async (
   // step 5: qa w/ customzie the prompt
   const model = new ChatOpenAI({
     modelName: "gpt-3.5-turbo",
-    openAIApiKey: process.env.REACT_APP_OPENAI_API_KEY,
+    openAIApiKey: process.env.OPENAI_API_KEY,
   });
 
   const template = `Use the following pieces of context to answer the question at the end.

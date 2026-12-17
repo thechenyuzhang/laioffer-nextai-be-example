@@ -1,0 +1,9 @@
+# Local development files
+.DS_Store
+node_modules/
+.eslintcache
+.env
+.env.*
+!.env.example
+!.env.sample
+/uploads/*.pdf
